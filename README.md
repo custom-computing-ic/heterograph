@@ -60,6 +60,11 @@ conda activate heterograph
 This installs Heterograph in editable mode, so changes to the source are available
 in the environment.
 
+The Conda environment supports Linux x86-64 and Apple Silicon macOS. Use a
+native arm64 Conda installation on Apple Silicon. Conda-forge does not currently
+provide graph-tool for Intel macOS, so the environment cannot be created natively
+there.
+
 ### Use the published Conda package
 
 To install Heterograph in a separate environment, create one directly:
@@ -91,7 +96,9 @@ conda env create -f environment.yml
 conda activate my-heterograph
 ```
 
-The published package currently targets Linux x86-64.
+Version 2.1 is configured as a platform-independent Conda package. Once it is
+built and published, the same package can be installed on either platform;
+Conda selects the appropriate graph-tool build for the host.
 
 ### Build and publish the Conda package
 

@@ -1,26 +1,34 @@
 # Building and publishing the Conda package
 
-On Linux, create and activate the build environment from the repository root:
+Heterograph is packaged as `noarch: python`: build and publish it once on either
+Linux or macOS. The same package supports Python 3.11 and newer on platforms
+where its dependencies are available. Conda chooses the appropriate graph-tool
+build when installing. Conda-forge does not currently provide graph-tool for
+Intel macOS.
+
+From the repository root, create and activate the build environment:
 
 ```bash
 conda env create -f conda/environment.yml
 conda activate conda-build
 ```
 
-Authenticate with Anaconda (`anaconda login`), then build and upload the package:
+After authenticating with `anaconda login`, build and upload the package:
 
 ```bash
 bash conda/publish-conda-builds.sh
 ```
 
-The script builds and publishes for the Python versions listed in it. It purges
-the Conda build cache before and after publishing. The upload uses the currently
-authenticated Anaconda account.
-
-The package recipe is in `conda/recipe/`. To build or publish one Python
-version at a time, run these commands from the repository root:
+The upload uses the currently authenticated Anaconda account and replaces an
+existing package with the same version and build. The script does not purge the
+Conda build cache. It disables sharded metadata by default to avoid metadata
+download errors; set `CONDA_REPODATA_USE_SHARDS=true` to override this. To build
+and publish in separate steps, run:
 
 ```bash
-bash conda/conda.env.build 3.12
-bash conda/conda.env.publish 3.12
+bash conda/conda.env.build
+bash conda/conda.env.publish
 ```
+
+The recipe is in `conda/recipe/`. Test the package on each target platform even
+though it only needs to be built once.
