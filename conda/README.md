@@ -23,11 +23,10 @@ The upload uses the currently authenticated Anaconda account and replaces an
 existing package with the same version and build. The script does not purge the
 Conda build cache. It disables sharded metadata by default to avoid metadata
 download errors; set `CONDA_REPODATA_USE_SHARDS=true` to override this. To build
-and publish in separate steps, run:
+and test without uploading, run:
 
 ```bash
-bash conda/conda.env.build
-bash conda/conda.env.publish
+bash conda/publish-conda-build.sh --build-only
 ```
 
 The recipe is in `conda/recipe/`. Test the package on each target platform even
