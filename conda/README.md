@@ -16,7 +16,7 @@ conda activate conda-build
 After authenticating with `anaconda login`, build and upload the package:
 
 ```bash
-bash conda/publish-conda-builds.sh
+bash conda/publish-conda-build.sh
 ```
 
 The upload uses the currently authenticated Anaconda account and replaces an

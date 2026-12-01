@@ -1,5 +1,5 @@
-from flask import Flask, render_template, request
-import threading
+from flask import Flask, render_template
+from werkzeug.serving import make_server
 import sys, os.path as osp
 import inspect
 from heterograph.hgraph import HGraph
@@ -54,6 +54,7 @@ class WebView:
         self.on_hovers = [] # each graph has its hover
         self.hover_elem = None
         self.web_app = Flask('WebView', root_path=root_path)
+        self._server = None
         self.web_app.add_url_rule('/', 'index', self.__class__.req_index)
         self.web_app.add_url_rule('/first/', 'first', self.__class__.req_first)
         self.web_app.add_url_rule('/first', 'first', self.__class__.req_first)
@@ -152,10 +153,12 @@ class WebView:
         port = '8888' if port == None else port
         self._next_graph()
         print(f"URL: =====[http://{host}:{port}]=====")
-        x = threading.Thread(target=self.web_app.run, kwargs=dict(host=host, port=port))
-        x.start()
-        x.join()
-        #self.web_app.run(host=self.host, port=self.port, use_reloader=True)
+        self._server = make_server(host, int(port), self.web_app, threaded=True)
+        try:
+            self._server.serve_forever()
+        finally:
+            self._server.server_close()
+            self._server = None
 
     @staticmethod
     def req_index():
@@ -261,20 +264,12 @@ class WebView:
         """
         Shuts down the server when user interaction is done.
 
-        This function handles a request to shut down the server, usually initiated by the user once they're done with their interactions.
-        The method will retrieve the shutdown function from the Flask app environment and execute it if available. If not, an error will be raised.
-
-        Raises:
-           RuntimeError: If there is no Werkzeug Server running to shut down.
-
-        Returns:
-           str: A string indicating that the server is about to shutdown.
-               Example output: "Server shutting down..."
+        Returns a message once shutdown has been requested.
         """
-        func = request.environ.get('werkzeug.server.shutdown')
-        if func is None:
-            raise RuntimeError('Not running with the Werkzeug Server')
-        func()
+        server = WebView.obj._server
+        if server is None:
+            return "Viewer server is not running.", 503
+        server.shutdown()
         return "Server shutting down..."
 
     @staticmethod

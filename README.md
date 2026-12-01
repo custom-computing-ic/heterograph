@@ -53,12 +53,13 @@ heterograph/
 Clone this repository, then create the environment from the repository root:
 
 ```bash
-conda env create -f environment.yml
+bash conda/create-conda-env.sh
 conda activate heterograph
 ```
 
-This installs Heterograph in editable mode, so changes to the source are available
-in the environment.
+The script replaces an existing `heterograph` environment and installs the
+project in editable mode. Pass a name to use a different environment, for
+example `bash conda/create-conda-env.sh heterograph-dev`.
 
 The Conda environment supports Linux x86-64 and Apple Silicon macOS. Use a
 native arm64 Conda installation on Apple Silicon. Conda-forge does not currently

@@ -17,10 +17,10 @@
             <nav class="main-nav" role="navigation">
                     <h2 class="nav-brand"><a href="#"><span id="title"></span></a></h2>
                     <ul id="main-menu" class="sm sm-rtl sm-clean">
-                            <li><a href="#" onclick="$.post('/shutdown')">⏼</a>
-                            <li><a href="#" onclick="location.reload();">🗘</a>
-                            <li><a href="#" onclick="load_data('next')">🡺</a>
-                            <li><a href="#" onclick="load_data('prev')">🡸</a>
+                            <li><a href="#" onclick="$.post('/shutdown')" aria-label="Shut down" title="Shut down"><svg class="toolbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6.3 5.3a9 9 0 1 0 11.4 0"/></svg></a></li>
+                            <li><a href="#" onclick="location.reload();" aria-label="Reload" title="Reload"><svg class="toolbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></a></li>
+                            <li><a href="#" onclick="load_data('next')" aria-label="Next graph" title="Next graph"><svg class="toolbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></li>
+                            <li><a href="#" onclick="load_data('prev')" aria-label="Previous graph" title="Previous graph"><svg class="toolbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a></li>
                     </ul>
                     <h2 class="nav-counter"><a href="#">graph: <span id="graph-index"></span> of <span id="num-graphs"></span></a></h2>
                     <h2 class="nav-counter"><a href="#"><font size="-1" color="#AA8" face="Courier New">{{run_loc}}</font></a></h2>
@@ -30,6 +30,17 @@
             </div>
 
         <style>
+            .toolbar-icon {
+                width: 24px;
+                height: 24px;
+                vertical-align: middle;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
             .d3-tip {
                 line-height: 1;
                 padding: 6px;
