@@ -9,6 +9,9 @@ class QueryProcessorDFS:
     This class employs Depth-First Search (DFS) to traverse a graph and identify matches corresponding to a specified query graph. Only works for graphs that are trees (i.e., no cycles).
     """
 
+    # g.pmap keys that hold the state of a running query (readable from callbacks)
+    STATE_KEYS = ('dfs.depths', 'dfs.root_depth', 'dfs.fd', 'dfs.gd')
+
     @staticmethod
     def check_depth(root_depth, vx_depth, depth_constr):
         """
@@ -146,27 +149,35 @@ class QueryProcessorDFS:
             dfs_traversal(g=g, vx=vx, pre=pre_depth, inh=0)
 
 
-        for vx in vs:
-            for path in paths:
-                g.pmap['dfs.depths'] = vx_depths
-                g.pmap['dfs.root_depth'] = vx_depths[vx]
-                g.pmap['dfs.fd'] = fd
-                g.pmap['dfs.gd'] = gd
+        # While the query runs, its state is published in g.pmap ('dfs.*' keys) for
+        # path_check and match_filter to read. A callback may run another query on the
+        # same graph, so the previous values are restored when this query ends (also
+        # when a callback raises): queries nest.
+        saved = {k: g.pmap[k] for k in QueryProcessorDFS.STATE_KEYS if k in g.pmap}
+        try:
+            for vx in vs:
+                for path in paths:
+                    g.pmap['dfs.depths'] = vx_depths
+                    g.pmap['dfs.root_depth'] = vx_depths[vx]
+                    g.pmap['dfs.fd'] = fd
+                    g.pmap['dfs.gd'] = gd
 
-                match=[ m for m in QueryProcessorDFS.__find_match(g=g,
-                                                                  qgraph=qgraph,
-                                                                  chain=(None, vx),
-                                                                  qchain=(None, path),
-                                                                  path_check=path_check,
-                                                                  root_depth=vx_depths[vx],
-                                                                  vx_depths=vx_depths,
-                                                                  fd=fd,
-                                                                  gd=gd)
-                        if match_filter(g, qgraph, m)
-                      ]
-                g.pmap.pop('dfs.depths')
-                g.pmap.pop('dfs.root_depth')
-                g.pmap.pop('dfs.fd')
-                g.pmap.pop('dfs.gd')
-                matches.extend(match)
+                    match=[ m for m in QueryProcessorDFS.__find_match(g=g,
+                                                                      qgraph=qgraph,
+                                                                      chain=(None, vx),
+                                                                      qchain=(None, path),
+                                                                      path_check=path_check,
+                                                                      root_depth=vx_depths[vx],
+                                                                      vx_depths=vx_depths,
+                                                                      fd=fd,
+                                                                      gd=gd)
+                            if match_filter(g, qgraph, m)
+                          ]
+                    matches.extend(match)
+        finally:
+            for k in QueryProcessorDFS.STATE_KEYS:
+                if k in saved:
+                    g.pmap[k] = saved[k]
+                else:
+                    g.pmap.pop(k, None)
         return matches
