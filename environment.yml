@@ -6,7 +6,7 @@ channels:
 dependencies:
    - python>=3.11
    - pip
-   - graph-tool=3.0
+   - graph-tool=3.10
    - graphviz
    - python-graphviz
    - pandoc
